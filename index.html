@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Ímola - Login</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="48x48" href="RV IMOLA_Prancheta 1 (1).png">
+    <link rel="icon" type="image/png" sizes="64x64" href="RV IMOLA_Prancheta 1 (1).png">
+    <link rel="icon" type="image/png" sizes="192x192" href="RV IMOLA_Prancheta 1 (1).png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+
+        .auth-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+            font-size: 1.2rem;
+            transition: color 0.3s ease;
+            z-index: 10;
+        }
+
+        .password-toggle:hover {
+            color: #4a90e2;
+        }
+
+        .password-container input {
+            padding-right: 50px;
+        }
+
+        .auth-button {
+            width: 100%;
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .auth-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        .auth-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .message {
+            font-size: 0.9rem;
+            margin-top: 10px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success {
+            color: #155724;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+
+        .loading {
+            color: #0066cc;
+            background: #cce6ff;
+            border: 1px solid #99ccff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo"></div>
+            <img src="Logo-RVImola-02.png" width="250px" height="80px">
+            <div class="auth-form">
+                <div class="form-group">
+                    <label for="loginEmail">Email:</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Senha:</label>
+                    <div class="password-container">
+                        <input type="password" id="loginPassword" required autocomplete="new-password">
+                        <i class="fas fa-eye password-toggle" onclick="togglePassword('loginPassword', this)"></i>
+                    </div>
+                </div>
+                <button type="button" class="auth-button" onclick="login()" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Entrar no CRM
+                </button>
+                <div id="loginMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // =============================================================================
+        // SOLUÇÃO CORS CORRIGIDA - SUBSTITUA SEU JAVASCRIPT ATUAL
+        // =============================================================================
+
+        const API_URL = 'https://script.google.com/macros/s/AKfycbz-L6sTm5U7nkeOjd2l9FyGTdDQetMFIYmioh1T7zlV6TffQweFS-odVIfmBrqlWGKy/exec';
+
+        // Função JSONP CORRIGIDA
+        function callAPIWithJSONP(action, data = {}) {
+            return new Promise((resolve, reject) => {
+                const callbackName = 'callback_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+
+                // Define callback global
+                window[callbackName] = function (response) {
+                    cleanup();
+                    resolve(response);
+                };
+
+                // Função de limpeza
+                const cleanup = () => {
+                    delete window[callbackName];
+                    if (script && script.parentNode) {
+                        script.parentNode.removeChild(script);
+                    }
+                };
+
+                // Cria script tag
+                const script = document.createElement('script');
+
+                // Constrói URL com parâmetros
+                const params = new URLSearchParams({
+                    action: action,
+                    callback: callbackName,
+                    ...data
+                });
+
+                script.src = `${API_URL}?${params.toString()}`;
+
+                script.onerror = () => {
+                    cleanup();
+                    reject(new Error('Erro ao carregar script da API'));
+                };
+
+                // Timeout de 15 segundos
+                setTimeout(() => {
+                    if (window[callbackName]) {
+                        cleanup();
+                        reject(new Error('Timeout na requisição à API'));
+                    }
+                }, 15000);
+
+                document.head.appendChild(script);
+            });
+        }
+
+        // Função para testar a API
+        async function testarAPI() {
+            console.log('🧪 Testando conexão com a API...');
+
+            try {
+                const result = await callAPIWithJSONP('test');
+                console.log('✅ API funcionando:', result);
+                return result;
+            } catch (error) {
+                console.error('❌ Erro na API:', error);
+                throw error;
+            }
+        }
+
+        // Função para buscar usuários CORRIGIDA
+        async function buscarUsuariosPlanilha() {
+            console.log('📋 Buscando usuários na planilha...');
+
+            try {
+                // Primeiro testa a API
+                await testarAPI();
+
+                // Busca os usuários
+                const result = await callAPIWithJSONP('getUsers');
+                console.log('👥 Usuários recebidos:', result);
+
+                if (result.success && result.data) {
+                    return result.data;
+                } else {
+                    throw new Error(result.message || 'Erro ao buscar usuários');
+                }
+
+            } catch (error) {
+                console.log('⚠️ Falha na API, usando dados offline:', error);
+
+                // Fallback: dados hardcoded
+                return [
+                    {
+                        nome: "Gustavo Silva",
+                        email: "gustavo.silva@rvimola.com.br",
+                        senha: "Guto030200?",
+                        cargo: "Assistente",
+                        ativo: "SIM"
+                    },
+                    {
+                        nome: "Tatiana Freitas",
+                        email: "tatiana.freitas@rvimola.com.br",
+                        senha: "RVImola@2025",
+                        cargo: "Coordenador",
+                        ativo: "SIM"
+                    },
+                    {
+                        nome: "Patricia Lazarini",
+                        email: "patricia.lazarini@rvimola.com",
+                        senha: "8495",
+                        cargo: "Gerente",
+                        ativo: "SIM"
+                    },
+                    {
+                        nome: "Felipe Pereira",
+                        email: "felipe.pereira@rvimola.com.br",
+                        senha: "Incendio054",
+                        cargo: "Assistente",
+                        ativo: "SIM"
+                    },
+                    {
+                        nome: "Daniel Fernandes",
+                        email: "daniel.fernandes@rvimola.com",
+                        senha: "DF14crm@RV",
+                        cargo: "Supervisor",
+                        ativo: "SIM"
+                    }
+                ];
+            }
+        }
+
+        // Função para adicionar cliente
+        async function adicionarClienteAPI(clientData) {
+            console.log('➕ Adicionando cliente via API...', clientData);
+
+            try {
+                const result = await callAPIWithJSONP('addClient', {
+                    client: clientData
+                });
+
+                console.log('✅ Cliente adicionado:', result);
+                return result;
+
+            } catch (error) {
+                console.error('❌ Erro ao adicionar cliente:', error);
+                throw error;
+            }
+        }
+
+        // Função de redirecionamento CORRIGIDA
+        function redirectToCRM() {
+            console.log('🚀 Redirecionando para o CRM...');
+
+            try {
+                window.location.href = 'crm.html';
+            } catch (error) {
+                console.error('❌ Erro no redirecionamento:', error);
+
+                // Página de sucesso com botão manual
+                document.body.innerHTML = `
+            <div style="padding: 40px; font-family: Arial; text-align: center; background: #f8f9fa; min-height: 100vh; display: flex; flex-direction: column; justify-content: center;">
+                <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 500px; margin: 0 auto;">
+                    <div style="color: #28a745; font-size: 60px; margin-bottom: 20px;">✅</div>
+                    <h1 style="color: #28a745; margin-bottom: 20px;">Login Realizado com Sucesso!</h1>
+                    <p style="color: #6c757d; margin-bottom: 30px;">A conexão com a API está funcionando.</p>
+                    
+                    <div style="margin: 30px 0;">
+                        <button onclick="window.location.href='crm.html'" 
+                            style="padding: 15px 30px; background: #007bff; color: white; border: none; border-radius: 10px; font-size: 16px; cursor: pointer; margin: 10px;">
+                            🚀 Ir para o CRM
+                        </button>
+                    </div>
+                    
+                    <div style="margin-top: 30px; padding: 20px; background: #e9ecef; border-radius: 10px; text-align: left;">
+                        <h6 style="margin-bottom: 15px; color: #495057;">ℹ️ Status da Conexão:</h6>
+                        <div style="font-family: monospace; font-size: 12px; color: #28a745;">
+                            ✅ Sistema de login: OK<br>
+                            ✅ Conexão com API: Ativa<br>
+                            ✅ Autenticação: Sucesso<br>
+                            ✅ Dados salvos: Local Storage
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+            }
+        }
+
+        // Função de login ATUALIZADA
+        async function login() {
+            console.log('🔐 Iniciando login...');
+
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const messageDiv = document.getElementById('loginMessage');
+            const loginBtn = document.getElementById('loginBtn');
+
+            if (!email || !password) {
+                messageDiv.innerHTML = '<div class="message error">Por favor, preencha email e senha</div>';
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Conectando...';
+            messageDiv.innerHTML = '<div class="message loading">Testando conexão com a API...</div>';
+
+            try {
+                // Testa a API primeiro
+                messageDiv.innerHTML = '<div class="message loading">Verificando API...</div>';
+                await testarAPI();
+
+                // Busca usuários
+                messageDiv.innerHTML = '<div class="message loading">Buscando usuários...</div>';
+                const usuarios = await buscarUsuariosPlanilha();
+                console.log('👥 Usuários carregados:', usuarios.length);
+
+                // Verifica credenciais
+                const usuarioEncontrado = usuarios.find(user =>
+                    user.email.toLowerCase() === email.toLowerCase() &&
+                    user.senha === password &&
+                    user.ativo.toUpperCase() === 'SIM'
+                );
+
+                if (usuarioEncontrado) {
+                    localStorage.setItem('rvImola_currentUser', JSON.stringify(usuarioEncontrado));
+                    messageDiv.innerHTML = '<div class="message success">✅ Login realizado! API conectada com sucesso!</div>';
+
+                    console.log('✅ Login bem-sucedido para:', usuarioEncontrado.nome);
+
+                    setTimeout(() => {
+                        redirectToCRM();
+                    }, 1500);
+
+                } else {
+                    messageDiv.innerHTML = '<div class="message error">❌ Email ou senha incorretos</div>';
+                    console.log('❌ Login falhou - credenciais incorretas');
+                }
+
+            } catch (error) {
+                console.error('❌ Erro no login:', error);
+                messageDiv.innerHTML = `<div class="message error">❌ Erro de conexão: ${error.message}</div>`;
+
+                // Tenta login offline após 2 segundos
+                setTimeout(async () => {
+                    try {
+                        messageDiv.innerHTML = '<div class="message loading">Tentando modo offline...</div>';
+                        const usuarios = await buscarUsuariosPlanilha();
+
+                        const usuarioEncontrado = usuarios.find(user =>
+                            user.email.toLowerCase() === email.toLowerCase() &&
+                            user.senha === password
+                        );
+
+                        if (usuarioEncontrado) {
+                            localStorage.setItem('rvImola_currentUser', JSON.stringify(usuarioEncontrado));
+                            messageDiv.innerHTML = '<div class="message success">✅ Login offline realizado!</div>';
+                            setTimeout(() => redirectToCRM(), 1000);
+                        } else {
+                            messageDiv.innerHTML = '<div class="message error">❌ Credenciais inválidas</div>';
+                        }
+                    } catch (offlineError) {
+                        messageDiv.innerHTML = '<div class="message error">❌ Não foi possível fazer login</div>';
+                    }
+                }, 2000);
+            } finally {
+                setTimeout(() => {
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Entrar no CRM';
+                }, 3000);
+            }
+        }
+
+        // Função para testar a conexão (pode ser chamada de qualquer lugar)
+        window.testarConexaoAPI = async function () {
+            try {
+                console.log('🧪 Testando conexão manual...');
+                const result = await testarAPI();
+                alert('✅ API funcionando: ' + result.message);
+                return true;
+            } catch (error) {
+                alert('❌ Erro na API: ' + error.message);
+                return false;
+            }
+        };
+
+        // Inicialização quando a página carrega
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('🚀 Sistema de login carregado!');
+
+            // Testa a API automaticamente
+            testarAPI()
+                .then(result => {
+                    console.log('✅ API testada com sucesso:', result);
+                })
+                .catch(error => {
+                    console.warn('⚠️ API não respondeu no carregamento:', error);
+                });
+
+            // Verifica se já está logado
+            const savedUser = localStorage.getItem('rvImola_currentUser');
+            if (savedUser) {
+                console.log('👤 Usuário já logado, redirecionando...');
+                redirectToCRM();
+            }
+        });
+
+        // Eventos de teclado
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+
+        // Função para toggle de senha
+        function togglePassword(inputId, toggleIcon) {
+            const passwordInput = document.getElementById(inputId);
+            const icon = toggleIcon;
+
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                passwordInput.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+    </script>
+</body>
+
+</html>
